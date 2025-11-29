@@ -1,0 +1,67 @@
+openapi: 3.0.3
+info:
+  title: openapi-example
+  description: API specification for openapi-example
+  version: 1.0.0
+  contact:
+    name: my.example
+
+servers:
+  - url: http://localhost:8080
+    description: Development server
+
+tags:
+  - name: Example
+    description: Example endpoint
+
+paths:
+  /api/example:
+    get:
+      summary: Example endpoint
+      operationId: getExample
+      tags:
+        - Example
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExampleResponse'
+        '500':
+          description: Internal server error
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    ExampleResponse:
+      type: object
+      required:
+        - id
+        - name
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier
+        name:
+          type: string
+          description: Name of the resource
+          minLength: 1
+          maxLength: 100
+        description:
+          type: string
+          description: Optional description
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+

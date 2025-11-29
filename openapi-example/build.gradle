@@ -1,0 +1,89 @@
+plugins {
+    id 'java-library'
+    id 'org.openapi.generator' version '7.13.0'
+}
+
+group = "${projectGroupId}"
+version = "${projectVersion}"
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+    implementation "jakarta.validation:jakarta.validation-api"
+    implementation "jakarta.ws.rs:jakarta.ws.rs-api"
+    implementation "jakarta.annotation:jakarta.annotation-api"
+    implementation "com.fasterxml.jackson.core:jackson-annotations"
+    implementation "com.fasterxml.jackson.core:jackson-databind"
+}
+
+openApiGenerate {
+    generatorName = "jaxrs-spec"
+    inputSpec = "$rootDir/openapi-example-spec.yaml"
+    outputDir = rootProject.layout.buildDirectory.dir("generated").map { it.asFile.path }
+    apiPackage = "${projectGroupId}.boundary.api"
+    modelPackage = "${projectGroupId}.model"
+
+    configOptions = [
+            library                       : "quarkus",
+            dateLibrary                   : "java8",
+            interfaceOnly                 : "true",
+            useSwaggerAnnotations         : "false",
+            returnResponse                : "true",
+            useJakartaEe                  : "true",
+            bigDecimalAsString            : "true",
+            booleanGetterPrefix           : "get",
+            hideGenerationTimestamp       : "true",
+            openApiNullable               : "false",
+            serializableModel             : "true",
+            useBeanValidation             : "true",
+    ]
+
+    // Generate only models and API interfaces
+    globalProperties = [
+            models: "",
+            apis  : ""
+    ]
+}
+
+// Add generated sources to compilation
+sourceSets {
+    main {
+        java {
+            srcDir "$buildDir/generated/src/gen/java"
+        }
+    }
+}
+
+// Ensure code generation runs before compilation
+compileJava.dependsOn tasks.openApiGenerate
+
+// TODO: Publishing configuration (future enhancement)
+// Uncomment and configure when ready to publish to Maven repository
+/*
+publishing {
+    publications {
+        maven(MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            name = 'myRepo'
+            url = 'https://your-repo-url-here'
+            credentials {
+                username = project.findProperty('repoUsername') ?: System.getenv('REPO_USERNAME')
+                password = project.findProperty('repoPassword') ?: System.getenv('REPO_PASSWORD')
+            }
+        }
+    }
+}
+*/
+
